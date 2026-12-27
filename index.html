@@ -1,6 +1,6 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin"><meta name="robots" content="noindex,nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://script.google.com https://script.googleusercontent.com; frame-src https://www.youtube.com; base-uri 'none'; form-action 'none'">
 <title>英米ニュース｜動画・対訳</title><style>
   *{box-sizing:border-box}body{margin:auto;max-width:630px;background:#f0f4f8;color:#172d42;font:16px/1.5 "Hiragino Sans",Meiryo,Arial,sans-serif;--size:17px}
@@ -32,7 +32,7 @@ function show(x){
   deadline=x.until;setTimeout(expire,Math.min(1209600000,x.until-Date.now()+100));
   q('nav span').textContent=x.media||'英米ニュース';
   q('a').href='https://www.youtube.com/watch?v='+x.id;
-  q('iframe').src='https://www.youtube.com/embed/'+x.id+'?playsinline=1';
+  q('iframe').src='https://www.youtube.com/embed/'+x.id+'?playsinline=1&origin='+encodeURIComponent(location.origin);
   q('header').hidden=false;
   const rows=x.rows||[],missing=rows.filter(r=>!r[1]).length;
   const status={READY:'AIによる暫定対訳 ｜ '+rows.length+'区間'+(missing?'（うち英文のみ '+missing+'区間）':''),WAIT:'対訳を準備中です。後ほどこのページを再読み込みしてください。',EN_ONLY:'今回は英文のみです。',FALLBACK:'今回は要約と英語表現をご利用ください。'};
