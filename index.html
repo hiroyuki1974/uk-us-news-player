@@ -1,0 +1,61 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://script.google.com https://script.googleusercontent.com; frame-src https://www.youtube.com; base-uri 'none'; form-action 'none'">
+<title>英米ニュース｜動画・対訳</title><style>
+  *{box-sizing:border-box}body{margin:auto;max-width:630px;background:#f0f4f8;color:#172d42;font:16px/1.5 "Hiragino Sans",Meiryo,Arial,sans-serif;--size:17px}
+  header{position:sticky;top:0;background:#122e44;color:white;z-index:1}nav{display:flex;align-items:center;gap:6px;padding:6px 9px;font-size:13px}a{color:#a2eee0;margin-left:auto}iframe{display:block;border:0;width:100%;height:clamp(200px,56.25vw,354px)}
+  button{background:#27455e;color:white;border:0;border-radius:6px;padding:3px 6px;min-height:28px;flex:1;font:inherit;line-height:20px}nav+iframe+nav{padding:3px 9px}button:nth-child(n+3){flex:0 0 48px}button[aria-pressed=true]{background:#b4eee2;color:#163d40}
+  main{padding:10px;font-size:var(--size)}article{margin:0 0 8px;background:white;padding:10px 14px;border-radius:10px}small{font-size:13px;color:#006d65}p{margin:6px 0 0;color:#4b6074;font-size:0.94em}
+  .en p{display:none}aside{padding:10px 14px 0;font-size:13px}
+  @media(prefers-color-scheme:dark){body{background:#101922;color:#edf5fc}article{background:#192e41}small{color:#89e7d6}p{color:#c2d2e1}}
+  @media(max-height:520px){header{position:static}}
+  
+[hidden]{display:none!important}nav span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style></head><body>
+<header hidden><nav><span></span><a target="_blank" rel="noopener noreferrer">YouTubeで開く ↗</a></nav>
+<iframe title="YouTube" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+<nav><button aria-pressed="true">対訳</button><button aria-pressed="false">英語</button><button>小</button><button>大</button></nav></header>
+<aside role="status">教材を読み込んでいます…</aside><main></main>
+<script>
+'use strict';
+let size=17;const b=document.querySelectorAll('button');b.forEach((e,i)=>e.onclick=()=>{if(i<2){document.body.className=['both','en'][i];for(let j=0;j<2;j++)b[j].setAttribute('aria-pressed',String(j===i))}else{size=Math.max(14,Math.min(24,size+(i===2?-1:1)));document.body.style.setProperty('--size',size+'px')}});
+const q=s=>document.querySelector(s),info=q('aside'),main=q('main');
+const params=new URLSearchParams(location.hash.slice(1)),key=params.get('lesson'),api=params.get('api'),t=params.get('t');
+function node(parent,name,value){const el=document.createElement(name);el.textContent=value;parent.append(el);return el}
+let deadline=0;
+function expire(){if(deadline&&Date.now()>=deadline)document.body.textContent='対訳の閲覧期間が終了しました。'}
+addEventListener('pageshow',expire);document.addEventListener('visibilitychange',expire);
+addEventListener('hashchange',()=>location.reload());
+function show(x){
+  if(!['READY','WAIT','FALLBACK','EN_ONLY'].includes(x.state)||x.id!==key.slice(-11)||!Number.isFinite(x.until)||x.until<=Date.now())throw Error();
+  deadline=x.until;setTimeout(expire,Math.min(1209600000,x.until-Date.now()+100));
+  q('nav span').textContent=x.media||'英米ニュース';
+  q('a').href='https://www.youtube.com/watch?v='+x.id;
+  q('iframe').src='https://www.youtube.com/embed/'+x.id+'?playsinline=1';
+  q('header').hidden=false;
+  const rows=x.rows||[],missing=rows.filter(r=>!r[1]).length;
+  const status={READY:'AIによる暫定対訳 ｜ '+rows.length+'区間'+(missing?'（うち英文のみ '+missing+'区間）':''),WAIT:'対訳を準備中です。後ほどこのページを再読み込みしてください。',EN_ONLY:'今回は英文のみです。',FALLBACK:'今回は要約と英語表現をご利用ください。'};
+  info.textContent=x.title||'';node(info,'div',status[x.state]);
+  if(!rows.length){q('header nav:last-child').hidden=true;if(x.summary)node(main,'article',[x.summary,...(x.terms||[])].join('　'));return}
+  rows.forEach(([en,ja,flag],i)=>{
+    const card=node(main,'article','');node(card,'small','区間 '+(i+1)+(flag?'　訳・数値要確認':''));
+    node(card,'div',en).lang='en';if(ja)node(card,'p',ja);
+  });
+}
+async function openNews(){
+  if(!/^\d{4}-\d\d-\d\d[AP]_[\w-]{11}$/.test(key||'')||!/^AKfy[\w-]{35,150}$/.test(api||'')||!/^[-\w]{43}$/.test(t||'')){
+    info.textContent='英米ニュースのメールから「動画・対訳を開く」を選んでください。';return;
+  }
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),25000);
+  try{
+    const res=await fetch('https://script.google.com/macros/s/'+api+'/exec',{method:'POST',body:JSON.stringify({key,t}),credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});
+    if(!res.ok)throw Error();
+    const x=await res.json();
+    if(x.state==='DENIED'){info.textContent='リンクが無効か、閲覧期間が終了しています。メールの動画タイトルから再生できます。';return}
+    show(x);
+  }catch(_){info.textContent='教材を取得できません。再読み込みするか、メールの動画タイトルから再生してください。'}
+  finally{clearTimeout(timer)}
+}
+openNews();
+</script></body></html>
