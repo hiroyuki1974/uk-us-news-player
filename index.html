@@ -8,18 +8,31 @@
   button{background:#27455e;color:white;border:0;border-radius:6px;padding:3px 6px;min-height:28px;flex:1;font:inherit;line-height:20px}nav+iframe+nav{padding:3px 9px}button:nth-child(n+3){flex:0 0 48px}button[aria-pressed=true]{background:#b4eee2;color:#163d40}
   main{padding:10px;font-size:var(--size)}article{margin:0 0 8px;background:white;padding:10px 14px;border-radius:10px}small{font-size:13px;color:#006d65}p{margin:6px 0 0;color:#4b6074;font-size:0.94em}
   .en p{display:none}aside{padding:10px 14px 0;font-size:13px}
-  @media(prefers-color-scheme:dark){body{background:#101922;color:#edf5fc}article{background:#192e41}small{color:#89e7d6}p{color:#c2d2e1}}
+  html[data-theme=dark] body{background:#101922;color:#edf5fc}html[data-theme=dark] article{background:#192e41}html[data-theme=dark] small{color:#89e7d6}html[data-theme=dark] p{color:#c2d2e1}
+  nav #theme{flex:0 0 auto;font-size:12px;min-height:25px;padding:2px 8px}nav a{white-space:nowrap}
   @media(max-height:520px){header{position:static}}
   
 [hidden]{display:none!important}nav span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style></head><body>
-<header hidden><nav><span></span><a target="_blank" rel="noopener noreferrer">YouTubeで開く ↗</a></nav>
+<header hidden><nav><span></span><a target="_blank" rel="noopener noreferrer">YouTubeで開く ↗</a><button id="theme" aria-label="配色切替">自動</button></nav>
 <iframe title="YouTube" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 <nav><button aria-pressed="true">対訳</button><button aria-pressed="false">英語</button><button>小</button><button>大</button></nav></header>
 <aside role="status">教材を読み込んでいます…</aside><main></main>
 <script>
 'use strict';
-let size=17;const b=document.querySelectorAll('button');b.forEach((e,i)=>e.onclick=()=>{if(i<2){document.body.className=['both','en'][i];for(let j=0;j<2;j++)b[j].setAttribute('aria-pressed',String(j===i))}else{size=Math.max(14,Math.min(24,size+(i===2?-1:1)));document.body.style.setProperty('--size',size+'px')}});
+if(typeof window!=='undefined'){
+ const keyTheme='uk-us-news-theme-v1',toggle=document.getElementById('theme'),pref=matchMedia('(prefers-color-scheme: dark)');
+ const choices=['auto','dark','light'],names=['自動','ダーク','ライト'];
+ let i=0;
+ try{i=Math.max(0,choices.indexOf(localStorage.getItem(keyTheme)))}catch(_){}
+ function paint(){
+  document.documentElement.dataset.theme=i?choices[i]:pref.matches?'dark':'light';
+  toggle.textContent=names[i];toggle.setAttribute('aria-label','配色 '+names[i]+'。次は'+names[(i+1)%3]);
+ }
+ toggle.onclick=()=>{i=(i+1)%3;paint();try{localStorage.setItem(keyTheme,choices[i])}catch(_){}};
+ paint();if(pref.addEventListener)pref.addEventListener('change',paint);else if(pref.addListener)pref.addListener(paint);
+}
+let size=17;const b=document.querySelectorAll('header nav:last-child button');b.forEach((e,i)=>e.onclick=()=>{if(i<2){document.body.className=['both','en'][i];for(let j=0;j<2;j++)b[j].setAttribute('aria-pressed',String(j===i))}else{size=Math.max(14,Math.min(24,size+(i===2?-1:1)));document.body.style.setProperty('--size',size+'px')}});
 const q=s=>document.querySelector(s),info=q('aside'),main=q('main');
 const params=new URLSearchParams(location.hash.slice(1)),key=params.get('lesson'),api=params.get('api'),t=params.get('t');
 function node(parent,name,value){const el=document.createElement(name);el.textContent=value;parent.append(el);return el}
